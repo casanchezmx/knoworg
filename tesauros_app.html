@@ -1,0 +1,715 @@
+<!-- 
+  Tesauros y Glosarios - Aplicación Interactiva para WordPress
+  Instrucciones: Copia todo este código en un bloque HTML personalizado de WordPress
+  o en el editor de código de tu entrada/página.
+-->
+
+<style>
+  /* ===== VARIABLES Y RESET ===== */
+  .tesauros-app {
+    --primary: #1a5f7a;
+    --primary-light: #2c8da8;
+    --secondary: #e8b923;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+    --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ===== HEADER ===== */
+  .tesauros-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 30px 20px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    border-radius: var(--radius);
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .tesauros-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 400px;
+    height: 400px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .tesauros-header h2 {
+    margin: 0 0 10px 0;
+    font-size: 2.2em;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+  }
+  .tesauros-header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 1.05em;
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== STATS BAR ===== */
+  .tesauros-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+  .stat-card {
+    background: var(--card-bg);
+    padding: 18px 15px;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: transform 0.2s;
+  }
+  .stat-card:hover {
+    transform: translateY(-3px);
+  }
+  .stat-number {
+    font-size: 1.8em;
+    font-weight: 700;
+    color: var(--primary);
+    display: block;
+  }
+  .stat-label {
+    font-size: 0.85em;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ===== SEARCH & FILTERS ===== */
+  .tesauros-controls {
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 30px;
+    border: 1px solid var(--border);
+  }
+  .search-box {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 16px 20px 16px 50px;
+    font-size: 1.1em;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: all 0.3s;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+  .search-box input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(26, 95, 122, 0.1);
+  }
+  .search-box svg {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    width: 22px;
+    height: 22px;
+  }
+  .search-box input:focus + svg,
+  .search-box input:not(:placeholder-shown) + svg {
+    color: var(--primary);
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .filter-group label {
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.9em;
+    white-space: nowrap;
+  }
+  .filter-group select {
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: white;
+    font-size: 0.95em;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+    min-width: 180px;
+  }
+  .filter-group select:focus {
+    border-color: var(--primary);
+  }
+  .btn-clear {
+    padding: 10px 20px;
+    background: transparent;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.9em;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-clear:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(26, 95, 122, 0.05);
+  }
+
+  /* ===== RESULTS INFO ===== */
+  .results-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 0 5px;
+  }
+  .results-count {
+    font-size: 0.95em;
+    color: var(--text-muted);
+  }
+  .results-count strong {
+    color: var(--primary);
+  }
+
+  /* ===== GRID ===== */
+  .tesauros-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 20px;
+  }
+
+  /* ===== CARD ===== */
+  .tesauro-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .tesauro-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-light);
+  }
+  .tesauro-card.hidden {
+    display: none;
+  }
+
+  .card-discipline {
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 8px 16px;
+    font-size: 0.8em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .card-body {
+    padding: 22px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-title {
+    font-size: 1.2em;
+    font-weight: 700;
+    margin: 0 0 12px 0;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .card-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .card-title a:hover {
+    color: var(--primary);
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .meta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    background: var(--bg);
+    border-radius: 20px;
+    font-size: 0.82em;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .meta-tag svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+  .meta-tag.registros {
+    background: rgba(232, 185, 35, 0.12);
+    color: #856404;
+    border-color: rgba(232, 185, 35, 0.3);
+  }
+
+  .card-description {
+    color: var(--text-muted);
+    font-size: 0.95em;
+    line-height: 1.6;
+    margin: 0 0 18px 0;
+    flex: 1;
+  }
+
+  .card-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+  }
+  .btn-primary {
+    flex: 1;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9em;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(26, 95, 122, 0.3);
+    filter: brightness(1.1);
+  }
+  .btn-secondary {
+    padding: 12px 16px;
+    background: var(--bg);
+    color: var(--text);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9em;
+    transition: all 0.2s;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-secondary:hover {
+    background: var(--border);
+  }
+
+  /* ===== NO RESULTS ===== */
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    grid-column: 1 / -1;
+  }
+  .no-results svg {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    opacity: 0.3;
+  }
+  .no-results h3 {
+    margin: 0 0 8px 0;
+    color: var(--text);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .tesauros-grid {
+      grid-template-columns: 1fr;
+    }
+    .tesauros-header h2 {
+      font-size: 1.6em;
+    }
+    .filter-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .filter-group {
+      width: 100%;
+    }
+    .filter-group select {
+      width: 100%;
+    }
+    .card-footer {
+      flex-direction: column;
+    }
+  }
+
+  /* ===== HIGHLIGHT ===== */
+  .highlight {
+    background: rgba(232, 185, 35, 0.3);
+    padding: 0 2px;
+    border-radius: 2px;
+    font-weight: 600;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .tesauro-card {
+    animation: fadeIn 0.4s ease forwards;
+  }
+</style>
+
+<div class="tesauros-app" id="tesaurosApp">
+
+  <!-- Header -->
+  <div class="tesauros-header">
+    <h2>📚 Tesauros y Glosarios</h2>
+    <p>Colección de vocabularios controlados, tesauros y glosarios especializados para la descripción y recuperación de información en diversas disciplinas.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="tesauros-stats" id="statsBar">
+    <div class="stat-card">
+      <span class="stat-number" id="statTotal">24</span>
+      <span class="stat-label">Tesauros</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number" id="statDisciplines">6</span>
+      <span class="stat-label">Disciplinas</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number" id="statCountries">9+</span>
+      <span class="stat-label">Países</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number" id="statFiltered">24</span>
+      <span class="stat-label">Mostrados</span>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="tesauros-controls">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Buscar por nombre, disciplina, país, institución, registros..." autocomplete="off">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
+    <div class="filter-row">
+      <div class="filter-group">
+        <label for="filterDiscipline">Disciplina:</label>
+        <select id="filterDiscipline">
+          <option value="">Todas las disciplinas</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filterCountry">País:</label>
+        <select id="filterCountry">
+          <option value="">Todos los países</option>
+        </select>
+      </div>
+      <button class="btn-clear" id="btnClear" onclick="clearFilters()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+        Limpiar filtros
+      </button>
+    </div>
+  </div>
+
+  <!-- Results Info -->
+  <div class="results-info">
+    <span class="results-count">Mostrando <strong id="countVisible">24</strong> de <strong>24</strong> tesauros</span>
+  </div>
+
+  <!-- Grid -->
+  <div class="tesauros-grid" id="tesaurosGrid"></div>
+
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== DATA =====
+  const tesauros = [
+    {"disciplina":"Arquitectura y artes","nombre":"Getty Vocabularies","url":"https://www.getty.edu/research/tools/vocabularies/index.html","descripcion":"Incluye: Art & Architecture Thesaurus (AAT)®, y más. Vastos recursos de información de interés para arquitectos y artistas visuales.","registros":"Más de 100,000 términos","institucion":"The J. Paul Getty Trust","pais":"Estados Unidos"},
+    {"disciplina":"Arquitectura y artes","nombre":"Tesauro de Arte y Arquitectura (TA&A)","url":"https://aatespanol.cl/","descripcion":"Traducción al español del Art & Architecture Thesaurus (AAT). Más de 100,000 términos principales y/o alternativos para descripción, acceso e intercambio de información de objetos relacionados con el arte, arquitectura y culturas materiales.","registros":"Más de 100,000 términos","institucion":"Traducción al español del AAT de Getty","pais":"Chile"},
+    {"disciplina":"Arquitectura y artes","nombre":"Tesauro ISOC de Urbanismo","url":"https://digital.csic.es/handle/10261/35786","descripcion":"Contiene 4,422 términos en total, de los cuales 3,652 son principales y 770 sinónimos o equivalentes. Distribuidos en 15 áreas temáticas.","registros":"4,422 términos","institucion":"CSIC - ISOC","pais":"España"},
+    {"disciplina":"Ciencias biológicas y agropecuarias","nombre":"Tesauro ICYT de Biología Animal","url":"http://hdl.handle.net/10261/32544","descripcion":"Contiene 3,781 términos, de los cuales 2,872 son descriptores y 999 son no descriptores, en 15 familias temáticas.","registros":"3,781 términos","institucion":"CSIC - ICYT","pais":"España"},
+    {"disciplina":"Ciencias biológicas y agropecuarias","nombre":"Tesauro de Geología","url":"http://hdl.handle.net/10261/32478","descripcion":"Contiene 2,153 términos en 23 áreas temáticas. Incluye índice conceptual, jerárquico y KWOC.","registros":"2,153 términos","institucion":"CSIC","pais":"España"},
+    {"disciplina":"Ciencias biológicas y agropecuarias","nombre":"General Multilingual Environmental Thesaurus (GEMET)","url":"http://www.eionet.europa.eu/gemet/en/themes/","descripcion":"Incluye traducciones a todos los idiomas de la Unión Europea de conceptos relativos a la temática medioambiental.","registros":"Multilingüe","institucion":"EIONET - Unión Europea","pais":"Unión Europea"},
+    {"disciplina":"Ciencias biológicas y agropecuarias","nombre":"Thesaurus Ethics in the Life Sciences (BELIT)","url":"http://www.drze.de/BELIT/thesaurus/sachgebiete.html?la=en","descripcion":"Octava edición consultable en línea. Incluye relaciones terminológicas organizadas en 14 áreas temáticas. Ofrece concordancias con Bioethics Thesaurus, Medical Subject Headings (MeSH), Euroethics Thesaurus, entre otros.","registros":"14 áreas temáticas","institucion":"DRZE (Deutsches Referenzzentrum für Ethik in den Biowissenschaften)","pais":"Alemania"},
+    {"disciplina":"Ciencias biológicas y agropecuarias","nombre":"Aquatic Sciences and Fisheries Abstracts (ASFA): Thesaurus","url":"https://guides.library.manoa.hawaii.edu/ASFA/Thesaurus","descripcion":"Thesaurus de ciencias acuáticas y pesquerías. Acceso restringido, requiere registro del usuario.","registros":"1,784 términos","institucion":"University of Hawaii at Manoa","pais":"Estados Unidos"},
+    {"disciplina":"Ciencias biológicas y agropecuarias","nombre":"Chinese Agricultural Thesaurus (CAT)","url":"http://cat.aii.caas.cn/","descripcion":"Más de 63,000 conceptos en 40 categorías. En chino.","registros":"63,000+ conceptos","institucion":"CAAS (Chinese Academy of Agricultural Sciences)","pais":"China"},
+    {"disciplina":"Ciencias de la salud","nombre":"Cochrane Library: Medical Terms (MeSH)","url":"http://cochranelibrary-wiley.com/cochranelibrary/search/mesh/quick","descripcion":"Términos médicos MeSH de la Cochrane Library para búsquedas sistemáticas en ciencias de la salud.","registros":"MeSH completo","institucion":"Cochrane Collaboration / Wiley","pais":"Internacional"},
+    {"disciplina":"Ciencias de la salud","nombre":"National Library of Medicine - NCBI (MeSH)","url":"https://www.ncbi.nlm.nih.gov/mesh/advanced","descripcion":"Constructor avanzado de búsquedas con encabezamientos de materia en ciencias de la salud (MESH).","registros":"MeSH completo","institucion":"National Library of Medicine (NLM)","pais":"Estados Unidos"},
+    {"disciplina":"Ciencias de la salud","nombre":"Tesauro ISOC de Psicología","url":"https://digital.csic.es/handle/10261/36921","descripcion":"Contiene 4,160 términos en total, de los cuales 2,663 son principales y 1,497 sinónimos o equivalentes. Distribuidos en 17 campos semánticos.","registros":"4,160 términos","institucion":"CSIC - ISOC","pais":"España"},
+    {"disciplina":"Ciencias de la salud","nombre":"Tesauro ISOC de Psicología (versión alternativa)","url":"http://hdl.handle.net/10261/35791","descripcion":"Contiene 4,400 términos en total, de los cuales 3,788 son principales y 1,612 sinónimos o equivalentes, en 17 campos semánticos.","registros":"4,400 términos","institucion":"CSIC - ISOC","pais":"España"},
+    {"disciplina":"Económico-administrativas","nombre":"Tesauro ISOC de Economía","url":"http://hdl.handle.net/10261/33899","descripcion":"Contiene 6,677 términos, de los que 5,383 son descriptores y 1,294 no descriptores o sinónimos. Estructurados en 13 áreas temáticas.","registros":"6,677 términos","institucion":"CSIC - ISOC","pais":"España"},
+    {"disciplina":"Humanidades","nombre":"Tesauro Europeo de la Educación","url":"http://servicios.educarm.es/templates/portal/ficheros/websDinamicas/58/TEESP.pdf","descripcion":"Contiene 2,953 descriptores organizados en 42 microtesauros. Soporte de los términos en múltiples idiomas europeos.","registros":"2,953 descriptores","institucion":"Educarm / Unión Europea","pais":"España / Europa"},
+    {"disciplina":"Humanidades","nombre":"ERIC Thesaurus","url":"https://eric.ed.gov/?ti=all","descripcion":"Incluye 11,721 términos. 4,520 son descriptores y 7,068 son sinónimos.","registros":"11,721 términos","institucion":"Institute of Education Sciences (IES) / U.S. Department of Education","pais":"Estados Unidos"},
+    {"disciplina":"Humanidades","nombre":"Gender Equality Glossary and Thesaurus","url":"http://eige.europa.eu/rdc/thesaurus","descripcion":"400 términos en inglés con sus definiciones y fuentes. Vinculado a Eurovoc, disponible en todos los idiomas de la Unión.","registros":"400 términos","institucion":"EIGE (European Institute for Gender Equality)","pais":"Unión Europea"},
+    {"disciplina":"Humanidades","nombre":"Gender Equality Glossary","url":"https://edoc.coe.int/en/gender-equality/6947-gender-equality-glossary.html","descripcion":"Definiciones de conceptos de amplio uso en el campo de los asuntos de género en Europa.","registros":"Glosario","institucion":"Consejo de Europa","pais":"Europa"},
+    {"disciplina":"Humanidades","nombre":"The Women's Thesaurus","url":"https://www.atria.nl/en/library-archive/womens-thesaurus","descripcion":"2,988 términos con sus relaciones, en 21 divisiones temáticas. Versión electrónica de la compilación de Gusta Drenthe y Maria van der Sommen (1992).","registros":"2,988 términos","institucion":"Atria Institute on Gender Equality and Women's History","pais":"Países Bajos"},
+    {"disciplina":"Humanidades","nombre":"Tesauro de Historia Contemporánea de España","url":"http://hdl.handle.net/10261/35800","descripcion":"Compuesto por 4,101 términos en total, de los cuales 3,776 son principales y 325 sinónimos o equivalentes. Estructurados en 11 áreas temáticas.","registros":"4,101 términos","institucion":"CSIC","pais":"España"},
+    {"disciplina":"Multidisciplinario","nombre":"UNESCO Thesaurus","url":"http://vocabularies.unesco.org/browser/es/","descripcion":"Integrado por 7 microtesauros: Educación, Ciencia, Cultura, Ciencias sociales y humanidades, Información y comunicación, Política/derecho/economía, Países y agrupamientos de países. Publicado bajo licencia CC-BY-SA 3.0 IGO.","registros":"7 microtesauros","institucion":"UNESCO","pais":"Internacional"},
+    {"disciplina":"Multidisciplinario","nombre":"Tesauro Spines","url":"http://vocabularios.caicyt.gov.ar/spines/","descripcion":"10,880 términos, 42,752 relaciones entre términos, 2,999 términos equivalentes, 695 notas de alcance. Localización del Tesauro de la Unión Europea para políticas de ciencia y tecnología.","registros":"10,880 términos","institucion":"CAICYT/CONICET","pais":"Argentina"},
+    {"disciplina":"Multidisciplinario","nombre":"Tesauro ITESO","url":"","descripcion":"Temporalmente no funciona. Tesauros disciplinares desarrollados por la Biblioteca Dr. Jorge Villalobos Padilla del ITESO. Proyecto en construcción y mejoramiento permanente para facilitar búsquedas temáticas y garantizar consistencia en la clasificación.","registros":"En construcción","institucion":"ITESO (Instituto Tecnológico y de Estudios Superiores de Occidente)","pais":"México"},
+    {"disciplina":"Multidisciplinario","nombre":"EuroVoc","url":"http://eurovoc.europa.eu","descripcion":"Tesauro multilingüe de la Unión Europea. Cubre 21 dominios temáticos: Política, Relaciones internacionales, Unión Europea, Derecho, Economía, Comercio, Finanzas, Cuestiones sociales, Educación, Ciencia, Empresas, Empleo, Transporte, Medio ambiente, Agricultura, Productos agroalimentarios, Producción/tecnología/investigación, Energía, Industria, Geografía, Organizaciones internacionales.","registros":"21 dominios temáticos","institucion":"Publicaciones de la Unión Europea","pais":"Unión Europea"}
+  ];
+
+  // ===== DOM ELEMENTS =====
+  const grid = document.getElementById('tesaurosGrid');
+  const searchInput = document.getElementById('searchInput');
+  const filterDiscipline = document.getElementById('filterDiscipline');
+  const filterCountry = document.getElementById('filterCountry');
+  const countVisible = document.getElementById('countVisible');
+  const statFiltered = document.getElementById('statFiltered');
+
+  // ===== POPULATE FILTERS =====
+  function populateFilters() {
+    const disciplines = [...new Set(tesauros.map(t => t.disciplina))].sort();
+    const countries = [...new Set(tesauros.map(t => t.pais))].sort();
+
+    disciplines.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d;
+      opt.textContent = d;
+      filterDiscipline.appendChild(opt);
+    });
+
+    countries.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      filterCountry.appendChild(opt);
+    });
+  }
+
+  // ===== RENDER CARDS =====
+  function renderCards(items, query = '') {
+    grid.innerHTML = '';
+
+    if (items.length === 0) {
+      grid.innerHTML = `
+        <div class="no-results">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <h3>No se encontraron resultados</h3>
+          <p>Intenta con otros términos de búsqueda o ajusta los filtros.</p>
+        </div>
+      `;
+      updateStats(0);
+      return;
+    }
+
+    items.forEach((t, index) => {
+      const card = document.createElement('div');
+      card.className = 'tesauro-card';
+      card.style.animationDelay = (index * 0.05) + 's';
+
+      const titleHtml = query ? highlightText(t.nombre, query) : t.nombre;
+      const descHtml = query ? highlightText(t.descripcion, query) : t.descripcion;
+      const instHtml = query ? highlightText(t.institucion, query) : t.institucion;
+
+      card.innerHTML = `
+        <div class="card-discipline">${t.disciplina}</div>
+        <div class="card-body">
+          <h3 class="card-title">
+            <a href="${t.url}" target="_blank" rel="noopener noreferrer">${titleHtml}</a>
+          </h3>
+          <div class="card-meta">
+            <span class="meta-tag registros">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z" />
+              </svg>
+              ${t.registros}
+            </span>
+            <span class="meta-tag">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+              </svg>
+              ${t.pais}
+            </span>
+          </div>
+          <p class="card-description">${descHtml}</p>
+          <div style="font-size: 0.85em; color: var(--text-muted); margin-bottom: 14px;">
+            <strong>Institución:</strong> ${instHtml}
+          </div>
+          <div class="card-footer">
+            <a href="${t.url}" target="_blank" rel="noopener noreferrer" class="btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+              </svg>
+              Visitar tesauro
+            </a>
+            <button class="btn-secondary" onclick="copyUrl('${t.url}', this)" title="Copiar enlace">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+              </svg>
+              Copiar
+            </button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    updateStats(items.length);
+  }
+
+  // ===== HIGHLIGHT =====
+  function highlightText(text, query) {
+    if (!query) return text;
+    const regex = new RegExp('(' + escapeRegex(query) + ')', 'gi');
+    return text.replace(regex, '<span class="highlight">$1</span>');
+  }
+
+  function escapeRegex(string) {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  // ===== FILTER LOGIC =====
+  function filterData() {
+    const query = searchInput.value.trim().toLowerCase();
+    const discipline = filterDiscipline.value;
+    const country = filterCountry.value;
+
+    const filtered = tesauros.filter(t => {
+      const matchesQuery = !query || 
+        t.nombre.toLowerCase().includes(query) ||
+        t.disciplina.toLowerCase().includes(query) ||
+        t.descripcion.toLowerCase().includes(query) ||
+        t.registros.toLowerCase().includes(query) ||
+        t.institucion.toLowerCase().includes(query) ||
+        t.pais.toLowerCase().includes(query);
+
+      const matchesDiscipline = !discipline || t.disciplina === discipline;
+      const matchesCountry = !country || t.pais === country;
+
+      return matchesQuery && matchesDiscipline && matchesCountry;
+    });
+
+    renderCards(filtered, query);
+  }
+
+  // ===== UPDATE STATS =====
+  function updateStats(visible) {
+    countVisible.textContent = visible;
+    statFiltered.textContent = visible;
+  }
+
+  // ===== CLEAR FILTERS =====
+  window.clearFilters = function() {
+    searchInput.value = '';
+    filterDiscipline.value = '';
+    filterCountry.value = '';
+    filterData();
+  };
+
+  // ===== COPY URL =====
+  window.copyUrl = function(url, btn) {
+    navigator.clipboard.writeText(url).then(() => {
+      const original = btn.innerHTML;
+      btn.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+        </svg>
+        ¡Copiado!
+      `;
+      btn.style.background = '#d4edda';
+      btn.style.borderColor = '#c3e6cb';
+      btn.style.color = '#155724';
+      setTimeout(() => {
+        btn.innerHTML = original;
+        btn.style.background = '';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }, 2000);
+    }).catch(() => {
+      // Fallback
+      const textarea = document.createElement('textarea');
+      textarea.value = url;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    });
+  };
+
+  // ===== EVENT LISTENERS =====
+  searchInput.addEventListener('input', debounce(filterData, 300));
+  filterDiscipline.addEventListener('change', filterData);
+  filterCountry.addEventListener('change', filterData);
+
+  function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+      const later = () => {
+        clearTimeout(timeout);
+        func(...args);
+      };
+      clearTimeout(timeout);
+      timeout = setTimeout(later, wait);
+    };
+  }
+
+  // ===== INIT =====
+  populateFilters();
+  renderCards(tesauros);
+
+})();
+</script>
