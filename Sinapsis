@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse | Listas & Alfabetización</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .tab-active { border-bottom: 3px solid #4f46e5; color: #4f46e5; font-weight: 700; }
+        .tag-oa { background: #dcfce7; color: #166534; }
+        .tag-inst { background: #dbeafe; color: #1e40af; }
+        .tag-phys { background: #ffedd5; color: #9a3412; }
+        .tag-restr { background: #fee2e2; color: #991b1b; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-gray-50 h-screen flex flex-col overflow-hidden">
+
+    <!-- Header & Nav -->
+    <header class="bg-white shadow-sm border-b border-gray-200 px-6 py-3 flex justify-between items-center shrink-0">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-atom text-indigo-600 text-2xl"></i>
+            <h1 class="text-xl font-bold text-gray-800">Synapse</h1>
+        </div>
+        <nav class="flex gap-6">
+            <button onclick="switchTab('listas')" id="tab-listas" class="pb-2 text-gray-600 hover:text-indigo-600 tab-active">
+                <i class="fa-solid fa-book-open mr-1"></i> Listas de Lectura/Escucha
+            </button>
+            <button onclick="switchTab('diag')" id="tab-diag" class="pb-2 text-gray-600 hover:text-indigo-600">
+                <i class="fa-solid fa-microscope mr-1"></i> Diagnóstico AI
+            </button>
+        </nav>
+        <div class="w-8"></div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-hidden relative">
+        
+        <!-- MÓDULO 1: LISTAS -->
+        <div id="view-listas" class="h-full flex fade-in">
+            <!-- Sidebar Organización -->
+            <aside class="w-64 bg-white border-r border-gray-200 p-4 overflow-y-auto shrink-0">
+                <h3 class="font-bold text-gray-700 mb-3">Organización del Curso</h3>
+                <ul class="space-y-2 text-sm">
+                    <li class="bg-indigo-50 text-indigo-700 p-2 rounded cursor-pointer font-medium">
+                        <i class="fa-solid fa-calendar-days mr-2"></i> Semana 1: Introducción
+                    </li>
+                    <li class="text-gray-600 hover:bg-gray-100 p-2 rounded cursor-pointer">
+                        <i class="fa-solid fa-calendar-days mr-2"></i> Semana 2: Fuentes Primarias
+                    </li>
+                    <li class="text-gray-600 hover:bg-gray-100 p-2 rounded cursor-pointer">
+                        <i class="fa-solid fa-shapes mr-2"></i> Unidad: Artes Escénicas
+                    </li>
+                    <li class="text-gray-600 hover:bg-gray-100 p-2 rounded cursor-pointer">
+                        <i class="fa-solid fa-bullseye mr-2"></i> RA1: Análisis Crítico
+                    </li>
+                </ul>
+                <button class="mt-4 text-indigo-600 text-xs font-bold hover:underline">+ Añadir sección</button>
+            </aside>
+
+            <!-- Contenido Principal Listas -->
+            <section class="flex-1 p-6 overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Semana 1: Introducción</h2>
+                    <button onclick="openModal()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg shadow hover:bg-indigo-700 transition flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Añadir Recurso
+                    </button>
+                </div>
+
+                <!-- Lista de Recursos -->
+                <div id="resource-list" class="space-y-4">
+                    <!-- Recurso 1 (Ejemplo) -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                        <div class="flex justify-between">
+                            <div>
+                                <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-1 rounded">LIBRO</span>
+                                <h4 class="font-bold text-gray-900 mt-1">Introducción a la Algoritmia</h4>
+                                <p class="text-sm text-gray-500">Knuth, D. (1997). Addison-Wesley.</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="tag-oa text-xs px-2 py-1 rounded font-semibold">OA</span>
+                                <span class="tag-phys text-xs px-2 py-1 rounded font-semibold">Préstamo</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2 italic"><i class="fa-solid fa-chalkboard-user mr-1"></i> Nota: Leer solo Cap. 1 y 2 para debate.</p>
+                    </div>
+
+                    <!-- Recurso 2 (Música FRBR) -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                        <div class="flex justify-between">
+                            <div>
+                                <span class="text-xs font-semibold text-purple-600 bg-purple-50 px-2 py-1 rounded">PARTITURA / GRABACIÓN</span>
+                                <h4 class="font-bold text-gray-900 mt-1">Sinfonía N.º 5 en Do menor, Op. 67</h4>
+                                <p class="text-sm text-gray-500">Beethoven, L. van (Obra) | Karajan, H. (Interpretación) | DG (Fonograma)</p>
+                            </div>
+                            <span class="tag-inst text-xs px-2 py-1 rounded font-semibold">Institucional</span>
+                        </div>
+                        <div class="mt-2 bg-gray-50 p-2 rounded text-xs text-gray-700 grid grid-cols-2 gap-2 border border-gray-100">
+                            <div><b>Obra:</b> Sinfonía N.º 5 (Orq. Completa)</div>
+                            <div><b>Expresión:</b> Ed. Urtext Bärenreiter / Int. Filarmónica Viena</div>
+                            <div><b>Manifestación:</b> CD Deutsche Grammophon (1989)</div>
+                            <div><b>Ítem:</b> Signatura M100.B4 / DOI: 10.1000/xyz</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- MÓDULO 2: DIAGNÓSTICO -->
+        <div id="view-diag" class="h-full flex flex-col items-center justify-center p-8 fade-in hidden">
+            
+            <!-- Consentimiento -->
+            <div id="diag-consent" class="bg-white p-8 rounded-2xl shadow-lg max-w-2xl w-full text-center border border-gray-100">
+                <i class="fa-solid fa-shield-halved text-indigo-600 text-4xl mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Diagnóstico de Alfabetización Informacional</h2>
+                <p class="text-gray-600 mb-6 text-sm">Este diagnóstico es formativo. Sus resultados <b>no afectan calificaciones</b> ni son visibles para otros estudiantes. Sirven para recomendarte recursos personalizados.</p>
+                <div class="bg-gray-50 p-4 rounded-lg text-left text-xs text-gray-500 mb-6 border border-gray-200">
+                    <p><b>Privacidad:</b> No se muestran comparaciones individuales públicas. La biblioteca solo recibe analítica agregada para mejorar sus servicios.</p>
+                </div>
+                <label class="flex items-center gap-2 justify-center text-sm text-gray-700 mb-6 cursor-pointer">
+                    <input type="checkbox" id="consent-check" onchange="document.getElementById('btn-start-diag').disabled = !this.checked" class="w-4 h-4 accent-indigo-600">
+                    Acepto el almacenamiento de mis resultados para los fines descritos.
+                </label>
+                <button id="btn-start-diag" disabled onclick="startDiag()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition">
+                    Comenzar Evaluación
+                </button>
+            </div>
+
+            <!-- Pregunta Simulada -->
+            <div id="diag-question" class="bg-white p-8 rounded-2xl shadow-lg max-w-3xl w-full hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-sm font-bold text-indigo-600">Pregunta 1 de 7: Construir Búsquedas</span>
+                    <span class="text-xs text-gray-400">Dificultad: Básica</span>
+                </div>
+                <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 p-4 rounded-lg mb-6 text-sm">
+                    <b>Caso Realista:</b> Un estudiante de Historia busca artículos académicos sobre el impacto de la revolución industrial en la mujer obrera inglesa, pero obtiene millones de resultados irrelevantes en Google Scholar.
+                </div>
+                <h3 class="font-bold text-gray-800 mb-4">¿Qué estrategia de búsqueda booleana es la más adecuada?</h3>
+                <div id="diag-options" class="space-y-3 mb-6">
+                    <button onclick="checkAnswer(false, this)" class="w-full text-left p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm">A) "revolución industrial" AND "mujer"</button>
+                    <button onclick="checkAnswer(true, this)" class="w-full text-left p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm">B) ("revolución industrial" OR "era victoriana") AND "mujer obrera" AND Inglaterra</button>
+                    <button onclick="checkAnswer(false, this)" class="w-full text-left p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm">C) revolución industrial mujer obrera Inglaterra</button>
+                </div>
+                <div id="diag-feedback" class="hidden bg-green-50 border border-green-200 text-green-800 p-4 rounded-lg text-sm">
+                    <b>¡Correcto!</b> Usar comillas para frases exactas y operadores booleanos (AND/OR) permite intersectar conceptos clave y ampliar sinónimos, filtrando resultados de manera eficaz.
+                </div>
+                <div id="diag-next" class="hidden mt-6 text-right">
+                    <button onclick="showResults()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-700">Ver Mis Resultados <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+            </div>
+
+            <!-- Resultados (Radar Chart) -->
+            <div id="diag-results" class="bg-white p-8 rounded-2xl shadow-lg max-w-3xl w-full hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2 text-center">Tu Perfil de Competencias</h2>
+                <p class="text-center text-gray-500 text-sm mb-6">Basado en tus respuestas, este es tu mapa de fortalezas y áreas de mejora.</p>
+                <div class="w-full max-w-md mx-auto">
+                    <canvas id="radarChart"></canvas>
+                </div>
+                <div class="mt-6 bg-indigo-50 p-4 rounded-lg border border-indigo-100 text-sm text-indigo-800">
+                    <b>Ruta de Aprendizaje Recomendada:</b> Te sugerimos revisar el tutorial de "Búsquedas Avanzadas y Operadores Booleanos" disponible en el repositorio de la biblioteca.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL: Añadir Recurso -->
+    <div id="modal-resource" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-800">Añadir Nuevo Recurso</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            
+            <!-- Validación -->
+            <div id="validation-msg" class="hidden bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm mb-4">
+                <i class="fa-solid fa-triangle-exclamation mr-1"></i> <span id="val-text">Enlace persistente (DOI/URL) incompleto o duplicado.</span>
+            </div>
+
+            <form onsubmit="addResource(event)" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">Tipo de Recurso*</label>
+                        <select id="res-type" onchange="toggleFRBR()" class="w-full border border-gray-300 rounded-lg p-2 text-sm" required>
+                            <option value="Libro">Libro</option>
+                            <option value="Artículo">Artículo</option>
+                            <option value="Partitura/Grabación">Partitura / Grabación</option>
+                            <option value="Sitio Web">Sitio Web</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">Título*</label>
+                        <input type="text" class="w-full border border-gray-300 rounded-lg p-2 text-sm" required placeholder="Ej: Sinfonía N.º 5">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Autor / Compositor / Intérprete*</label>
+                    <input type="text" class="w-full border border-gray-300 rounded-lg p-2 text-sm" required placeholder="Ej: Beethoven, L. van (Obra) | Karajan (Int.)">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">Enlace Persistente (DOI/URL)*</label>
+                        <input type="url" id="res-doi" class="w-full border border-gray-300 rounded-lg p-2 text-sm" required placeholder="https://doi.org/...">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">Etiquetas de Acceso</label>
+                        <select class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                            <option>Acceso Abierto (OA)</option>
+                            <option>Acceso Institucional</option>
+                            <option>Préstamo Físico</option>
+                            <option>Restringido</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Campos FRBR Condicionales -->
+                <div id="frbr-fields" class="hidden bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-3">
+                    <h4 class="text-sm font-bold text-indigo-700"><i class="fa-solid fa-layer-group mr-1"></i> Modelo FRBR (Música/Artes)</h4>
+                    <input type="text" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Obra (Ej: Sinfonía N.º 5, Op. 67)">
+                    <input type="text" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Expresión (Ej: Ed. Urtext / Dir. Karajan)">
+                    <input type="text" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Manifestación (Ej: Partitura impresa / CD DG 1989)">
+                    <input type="text" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Ítem (Ej: Signatura topográfica / URL streaming)">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Notas Pedagógicas</label>
+                    <textarea class="w-full border border-gray-300 rounded-lg p-2 text-sm" rows="2" placeholder="Instrucciones para el estudiante..."></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800 font-medium text-sm">Cancelar</button>
+                    <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg shadow hover:bg-indigo-700 text-sm font-bold">Guardar Recurso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- NAVEGACIÓN SPA ---
+        function switchTab(tab) {
+            document.getElementById('view-listas').classList.add('hidden');
+            document.getElementById('view-diag').classList.add('hidden');
+            document.getElementById('tab-listas').classList.remove('tab-active');
+            document.getElementById('tab-diag').classList.remove('tab-active');
+
+            if (tab === 'listas') {
+                document.getElementById('view-listas').classList.remove('hidden');
+                document.getElementById('tab-listas').classList.add('tab-active');
+            } else {
+                document.getElementById('view-diag').classList.remove('hidden');
+                document.getElementById('tab-diag').classList.add('tab-active');
+            }
+        }
+
+        // --- LÓGICA MÓDULO 1: LISTAS ---
+        function openModal() {
+            document.getElementById('modal-resource').classList.remove('hidden');
+            document.getElementById('validation-msg').classList.add('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-resource').classList.add('hidden');
+        }
+
+        function toggleFRBR() {
+            const type = document.getElementById('res-type').value;
+            if (type === 'Partitura/Grabación') {
+                document.getElementById('frbr-fields').classList.remove('hidden');
+            } else {
+                document.getElementById('frbr-fields').classList.add('hidden');
+            }
+        }
+
+        // Validación simulada de duplicados/incompletos
+        const existingDOIs = ['10.1000/xyz', '10.1234/abc']; 
+
+        function addResource(e) {
+            e.preventDefault();
+            const doiInput = document.getElementById('res-doi').value;
+            const valMsg = document.getElementById('validation-msg');
+            const valText = document.getElementById('val-text');
+
+            // Simulación de validación de enlace duplicado
+            if (existingDOIs.includes(doiInput.split('org/')[1])) {
+                valText.textContent = 'Recurso duplicado: Este DOI ya existe en tu lista de lectura.';
+                valMsg.classList.remove('hidden');
+                return;
+            }
+            
+            // Simulación de enlace incompleto (si no tiene punto)
+            if (!doiInput.includes('.')) {
+                valText.textContent = 'Enlace persistente incompleto o inválido.';
+                valMsg.classList.remove('hidden');
+                return;
+            }
+
+            // Si pasa validación
+            existingDOIs.push(doiInput.split('org/')[1]);
+            closeModal();
+            // Aquí iría la lógica para renderizar el nuevo recurso en el DOM
+            alert('Recurso añadido exitosamente (Simulación)');
+        }
+
+        // --- LÓGICA MÓDULO 2: DIAGNÓSTICO ---
+        function startDiag() {
+            document.getElementById('diag-consent').classList.add('hidden');
+            document.getElementById('diag-question').classList.remove('hidden');
+        }
+
+        function checkAnswer(isCorrect, btn) {
+            const options = document.getElementById('diag-options').children;
+            for(let opt of options) {
+                opt.disabled = true;
+                opt.classList.add('opacity-50');
+                opt.classList.remove('hover:bg-gray-50');
+            }
+            
+            if(isCorrect) {
+                btn.classList.remove('opacity-50');
+                btn.classList.add('border-green-500', 'bg-green-50');
+            } else {
+                btn.classList.remove('opacity-50');
+                btn.classList.add('border-red-500', 'bg-red-50');
+                // Marcar la correcta
+                options[1].classList.remove('opacity-50');
+                options[1].classList.add('border-green-500', 'bg-green-50');
+                document.getElementById('diag-feedback').innerHTML = '<b>Incorrecto.</b> La opción B es la correcta. Usar comillas para frases exactas y operadores booleanos (AND/OR) permite intersectar conceptos clave y ampliar sinónimos, filtrando resultados de manera eficaz.';
+                document.getElementById('diag-feedback').classList.remove('bg-green-50', 'border-green-200', 'text-green-800');
+                document.getElementById('diag-feedback').classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+            }
+
+            document.getElementById('diag-feedback').classList.remove('hidden');
+            document.getElementById('diag-next').classList.remove('hidden');
+        }
+
+        function showResults() {
+            document.getElementById('diag-question').classList.add('hidden');
+            document.getElementById('diag-results').classList.remove('hidden');
+            renderChart();
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Preguntas Investigación', 'Tipos Fuentes', 'Búsquedas', 'Evaluación CRAAP', 'Desinformación', 'Citar/Parafrasear', 'Integridad'],
+                    datasets: [{
+                        label: 'Tu Nivel',
+                        data: [80, 90, 40, 65, 70, 85, 95], // Datos simulados (Búsquedas fue mal)
+                        fill: true,
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                        borderColor: 'rgb(79, 70, 229)',
+                        pointBackgroundColor: 'rgb(79, 70, 229)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(79, 70, 229)'
+                    }]
+                },
+                options: {
+                    elements: { line: { borderWidth: 2 } },
+                    scales: { r: { angleLines: { color: '#e5e7eb' }, grid: { color: '#e5e7eb' }, pointLabels: { font: { size: 11 } }, suggestedMin: 0, suggestedMax: 100 } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
